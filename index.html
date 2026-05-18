@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API — From Zero to Understanding</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f5f0;
+    --gray-100: #e8e8e3;
+    --gray-200: #d0d0cb;
+    --gray-400: #888880;
+    --gray-600: #444440;
+    --accent: #0a0a0a;
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 56px;
+  }
+  .nav-logo {
+    font-family: var(--mono); font-size: 0.8rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .nav-chapters {
+    display: flex; gap: 0; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-chapters::-webkit-scrollbar { display: none; }
+  .nav-ch {
+    font-family: var(--mono); font-size: 0.68rem; font-weight: 400;
+    color: var(--gray-400); padding: 0 1rem; cursor: pointer;
+    border: none; background: none; height: 56px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap; transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .nav-ch:hover { color: var(--black); }
+  .nav-ch.active { color: var(--black); border-bottom-color: var(--black); }
+
+  /* ── PAGES ── */
+  .page { display: none; min-height: 100vh; padding-top: 56px; }
+  .page.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 6rem 2rem 4rem;
+    max-width: 900px; margin: 0 auto;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .hero-tag {
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gray-400);
+    margin-bottom: 1.5rem; display: block;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 1.05; font-weight: 400; margin-bottom: 1.5rem;
+  }
+  .hero h1 em { font-style: italic; }
+  .hero p {
+    font-size: 1.15rem; color: var(--gray-600); max-width: 560px;
+    line-height: 1.8;
+  }
+  .progress-bar {
+    margin-top: 3rem;
+    display: flex; gap: 4px;
+  }
+  .prog-seg {
+    height: 3px; flex: 1; background: var(--gray-200);
+    cursor: pointer; transition: background 0.2s;
+  }
+  .prog-seg.done { background: var(--black); }
+  .prog-seg:hover { background: var(--gray-400); }
+
+  /* ── CONTENT LAYOUT ── */
+  .content { max-width: 900px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+  /* ── SECTION HEADING ── */
+  .sec-label {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gray-400);
+    margin-bottom: 0.75rem; display: block;
+  }
+  h2 {
+    font-family: var(--serif); font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400; line-height: 1.15; margin-bottom: 1.5rem;
+  }
+  h3 {
+    font-family: var(--sans); font-size: 1rem; font-weight: 600;
+    margin: 2rem 0 0.5rem; letter-spacing: 0.01em;
+  }
+  p { color: var(--gray-600); margin-bottom: 1rem; font-size: 0.97rem; }
+  strong { color: var(--black); font-weight: 500; }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--gray-100); margin: 2.5rem 0; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border: 1px solid var(--gray-200); padding: 1.5rem 1.75rem;
+    margin: 2rem 0; background: var(--white);
+    position: relative;
+  }
+  .callout::before {
+    content: attr(data-label);
+    position: absolute; top: -1px; left: 1.5rem;
+    background: var(--black); color: var(--white);
+    font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 2px 8px;
+  }
+  .callout p { margin: 0; color: var(--black); font-size: 0.93rem; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--black); color: #e8e8e3;
+    font-family: var(--mono); font-size: 0.82rem;
+    padding: 1.5rem; margin: 1.5rem 0;
+    overflow-x: auto; line-height: 1.7;
+  }
+  .code-block .cm { color: #666; }
+  .code-block .kw { color: #aaa; }
+  .code-block .st { color: #ccc; }
+  .code-block .fn { color: #ddd; }
+  .code-block .nm { color: #e8e8e3; }
+
+  /* ── INLINE CODE ── */
+  code {
+    font-family: var(--mono); font-size: 0.82em;
+    background: var(--gray-100); padding: 1px 5px; color: var(--black);
+  }
+
+  /* ── STEP CARDS ── */
+  .steps { display: flex; flex-direction: column; gap: 0; margin: 2rem 0; }
+  .step {
+    display: flex; gap: 1.5rem; padding: 1.5rem 0;
+    border-bottom: 1px solid var(--gray-100); align-items: flex-start;
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+    background: var(--black); color: var(--white);
+    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .step-body h4 { font-weight: 500; margin-bottom: 0.3rem; font-size: 0.97rem; }
+  .step-body p { margin: 0; font-size: 0.92rem; }
+
+  /* ── UBER SCENARIO ── */
+  .uber-flow {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--gray-200);
+    margin: 2rem 0; border: 1px solid var(--gray-200);
+  }
+  .uber-card {
+    background: var(--white); padding: 1.5rem;
+  }
+  .uber-card h4 {
+    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 500;
+  }
+  .uber-card p { font-size: 0.88rem; margin: 0; }
+  .uber-icon { font-size: 1.5rem; margin-bottom: 0.5rem; display: block; }
+
+  /* ── TABLE ── */
+  .data-table {
+    width: 100%; border-collapse: collapse; margin: 2rem 0;
+    font-size: 0.88rem;
+  }
+  .data-table th {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em;
+    text-transform: uppercase; text-align: left;
+    padding: 0.75rem 1rem; background: var(--black); color: var(--white);
+    font-weight: 400;
+  }
+  .data-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--gray-100); }
+  .badge {
+    font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+    padding: 2px 8px; border: 1px solid;
+    display: inline-block; letter-spacing: 0.05em;
+  }
+  .badge-get { border-color: var(--black); color: var(--black); }
+  .badge-post { border-color: var(--gray-400); color: var(--gray-600); background: var(--gray-100); }
+  .badge-put { border-color: var(--gray-600); color: var(--gray-600); }
+  .badge-del { border-color: var(--black); color: var(--white); background: var(--black); }
+  .badge-patch { border-color: var(--gray-400); color: var(--gray-400); }
+
+  /* ── HTTP STATUS ── */
+  .status-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px; background: var(--gray-200); margin: 2rem 0;
+    border: 1px solid var(--gray-200);
+  }
+  .status-card {
+    background: var(--white); padding: 1.25rem 1.5rem;
+  }
+  .status-code {
+    font-family: var(--mono); font-size: 1.5rem; font-weight: 300;
+    margin-bottom: 0.25rem; line-height: 1;
+  }
+  .status-name { font-size: 0.8rem; font-weight: 500; margin-bottom: 0.3rem; }
+  .status-desc { font-size: 0.8rem; color: var(--gray-400); }
+  .s2xx .status-code { color: var(--black); }
+  .s3xx .status-code { color: var(--gray-600); }
+  .s4xx .status-code { color: var(--gray-400); }
+  .s5xx .status-code { color: var(--black); }
+  .status-group-label {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gray-400);
+    padding: 0.5rem 0; margin-top: 1.5rem; border-top: 1px solid var(--gray-200);
+    display: block;
+  }
+
+  /* ── CONCEPT CARDS ── */
+  .concept-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--gray-200);
+    border: 1px solid var(--gray-200); margin: 2rem 0;
+  }
+  .concept-card { background: var(--white); padding: 2rem; }
+  .concept-card .concept-icon {
+    font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gray-400); margin-bottom: 1rem;
+    display: block;
+  }
+  .concept-card h3 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+  .concept-card p { font-size: 0.88rem; margin: 0; }
+
+  /* ── NAV BUTTONS ── */
+  .page-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 2rem 2rem 4rem; max-width: 900px; margin: 0 auto;
+    border-top: 1px solid var(--gray-100); margin-top: 2rem;
+  }
+  .btn {
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.75rem 1.5rem; border: 1px solid var(--black);
+    background: none; cursor: pointer; transition: all 0.2s;
+  }
+  .btn:hover { background: var(--black); color: var(--white); }
+  .btn-primary { background: var(--black); color: var(--white); }
+  .btn-primary:hover { background: var(--gray-600); border-color: var(--gray-600); }
+  .btn-ghost { border-color: var(--gray-200); color: var(--gray-400); }
+  .btn-ghost:hover { background: var(--gray-100); color: var(--black); border-color: var(--gray-200); }
+
+  /* ── ANALOGY BOX ── */
+  .analogy {
+    margin: 2.5rem 0; border-left: 3px solid var(--black);
+    padding: 1.5rem 1.75rem;
+  }
+  .analogy .tag {
+    font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gray-400); margin-bottom: 0.75rem; display: block;
+  }
+  .analogy p { color: var(--black); font-size: 0.97rem; margin: 0; line-height: 1.8; }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow { margin: 2.5rem 0; }
+  .flow-row {
+    display: flex; align-items: center; gap: 0; margin: 0;
+  }
+  .flow-box {
+    flex: 1; padding: 1rem 1.25rem; background: var(--white);
+    border: 1px solid var(--gray-200); text-align: center;
+  }
+  .flow-box.dark { background: var(--black); color: var(--white); border-color: var(--black); }
+  .flow-box .fb-label { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.5; margin-bottom: 0.2rem; }
+  .flow-box .fb-name { font-size: 0.88rem; font-weight: 500; }
+  .flow-arrow {
+    font-family: var(--mono); font-size: 0.7rem; color: var(--gray-400);
+    padding: 0 0.5rem; flex-shrink: 0; text-align: center; line-height: 1;
+  }
+  .flow-label {
+    font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.05em;
+    color: var(--gray-400); text-align: center; margin-top: 0.5rem;
+  }
+  .flow-labels {
+    display: flex; gap: 0;
+  }
+  .flow-labels .fl { flex: 1; text-align: center; font-family: var(--mono); font-size: 0.62rem; color: var(--gray-400); padding: 0.4rem; letter-spacing: 0.04em; }
+  .flow-labels .fa { flex-shrink: 0; width: 3rem; }
+
+  /* ── TYPE API CARDS ── */
+  .type-row {
+    border: 1px solid var(--gray-200); margin-bottom: 1px; display: flex;
+  }
+  .type-num {
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+    background: var(--black); color: var(--white);
+    width: 3rem; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .type-body { padding: 1.25rem 1.5rem; flex: 1; }
+  .type-body h4 { font-weight: 600; font-size: 0.93rem; margin-bottom: 0.25rem; }
+  .type-body p { font-size: 0.85rem; margin: 0; }
+
+  /* ── QUIZ / RECAP ── */
+  .recap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0; }
+  .recap-card {
+    border: 1px solid var(--gray-200); padding: 1.25rem 1.5rem;
+  }
+  .recap-card .q { font-size: 0.82rem; color: var(--gray-400); margin-bottom: 0.4rem; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; }
+  .recap-card .a { font-size: 0.9rem; font-weight: 500; }
+
+  @media (max-width: 640px) {
+    .uber-flow, .concept-grid { grid-template-columns: 1fr; }
+    .recap-grid { grid-template-columns: 1fr; }
+    .flow-arrow { padding: 0 0.25rem; }
+    h2 { font-size: 2rem; }
+    nav { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">API / Guide</div>
+  <div class="nav-chapters">
+    <button class="nav-ch active" onclick="goTo(0)">01 · Intro</button>
+    <button class="nav-ch" onclick="goTo(1)">02 · Problem</button>
+    <button class="nav-ch" onclick="goTo(2)">03 · How It Works</button>
+    <button class="nav-ch" onclick="goTo(3)">04 · Uber Example</button>
+    <button class="nav-ch" onclick="goTo(4)">05 · HTTP Methods</button>
+    <button class="nav-ch" onclick="goTo(5)">06 · Status Codes</button>
+    <button class="nav-ch" onclick="goTo(6)">07 · Types of API</button>
+    <button class="nav-ch" onclick="goTo(7)">08 · Core Concepts</button>
+    <button class="nav-ch" onclick="goTo(8)">09 · Recap</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     PAGE 0 · INTRODUCTION
+══════════════════════════════════════════ -->
+<div class="page active" id="page-0">
+  <div class="hero">
+    <span class="hero-tag">Chapter 01 · Introduction</span>
+    <h1>What is an<br><em>API?</em></h1>
+    <p>A beginner-friendly, zero-to-understanding guide to APIs — the invisible connectors that power every app you use today.</p>
+    <div class="progress-bar">
+      <div class="prog-seg done" onclick="goTo(0)"></div>
+      <div class="prog-seg" onclick="goTo(1)"></div>
+      <div class="prog-seg" onclick="goTo(2)"></div>
+      <div class="prog-seg" onclick="goTo(3)"></div>
+      <div class="prog-seg" onclick="goTo(4)"></div>
+      <div class="prog-seg" onclick="goTo(5)"></div>
+      <div class="prog-seg" onclick="goTo(6)"></div>
+      <div class="prog-seg" onclick="goTo(7)"></div>
+      <div class="prog-seg" onclick="goTo(8)"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <span class="sec-label">The definition</span>
+    <h2>Application Programming Interface</h2>
+    <p>API stands for <strong>Application Programming Interface</strong>. That sounds complicated — so let's break it down with a dead-simple analogy first.</p>
+
+    <div class="analogy">
+      <span class="tag">🍽 Restaurant Analogy</span>
+      <p>Imagine you're at a restaurant. You don't walk into the kitchen yourself to grab food. Instead, you tell the <strong>waiter</strong> what you want. The waiter takes your request to the kitchen, and brings your food back to you.<br><br>
+      In software: <strong>You</strong> = the app. <strong>Waiter</strong> = the API. <strong>Kitchen</strong> = the server with data.</p>
+    </div>
+
+    <p>An API is a <strong>messenger</strong> — it takes a request, delivers it to a system, and brings back the response. You never need to know how the kitchen works. You just talk to the waiter.</p>
+
+    <hr class="divider">
+
+    <span class="sec-label">In one sentence</span>
+    <h3>The simplest definition</h3>
+    <p>An API is a <strong>set of rules</strong> that allows one software application to talk to another. It defines what requests can be made, how to make them, and what data will be returned.</p>
+
+    <div class="callout" data-label="Key Idea">
+      <p>APIs are everywhere — when you open Google Maps, check the weather, log in with Google, or pay online, an API is making that happen in the background.</p>
+    </div>
+
+    <hr class="divider">
+
+    <span class="sec-label">Real world</span>
+    <h3>You already use APIs every day</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Weather on your phone</h4><p>Your phone app calls a <strong>Weather API</strong> to get today's forecast. It didn't build the weather system — it just asked for the data.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Paying online</h4><p>When you buy something, an e-commerce site uses a <strong>Payment API</strong> (like Razorpay or Stripe) to process your card. Securely, instantly.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Login with Google</h4><p>That "Sign in with Google" button? That's an <strong>Auth API</strong> — the app asks Google to verify who you are.</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Maps inside apps</h4><p>Rapido, Swiggy, Zomato — they all use the <strong>Google Maps API</strong> to show you location, routes, and ETAs.</p></div></div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn btn-ghost" disabled>← Previous</button>
+    <button class="btn btn-primary" onclick="goTo(1)">Next: The Problem →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 1 · PROBLEM & SOLUTION
+══════════════════════════════════════════ -->
+<div class="page" id="page-1">
+  <div class="hero">
+    <span class="hero-tag">Chapter 02 · Why APIs Exist</span>
+    <h1>The Problem<br><em>& Solution</em></h1>
+    <p>Before APIs existed, connecting two different software systems was painful, slow, and fragile. Here's what that looked like.</p>
+    <div class="progress-bar">
+      <div class="prog-seg done" onclick="goTo(0)"></div>
+      <div class="prog-seg done" onclick="goTo(1)"></div>
+      <div class="prog-seg" onclick="goTo(2)"></div>
+      <div class="prog-seg" onclick="goTo(3)"></div>
+      <div class="prog-seg" onclick="goTo(4)"></div>
+      <div class="prog-seg" onclick="goTo(5)"></div>
+      <div class="prog-seg" onclick="goTo(6)"></div>
+      <div class="prog-seg" onclick="goTo(7)"></div>
+      <div class="prog-seg" onclick="goTo(8)"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <span class="sec-label">Before APIs</span>
+    <h2>The old way was broken</h2>
+    <p>Imagine you're building a food delivery app in 2005. You need:</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">!</div><div class="step-body"><h4>Maps — build it yourself</h4><p>You'd have to create your own mapping system, collect GPS data, draw routes manually. That's months of work just to show a pin on a map.</p></div></div>
+      <div class="step"><div class="step-num">!</div><div class="step-body"><h4>Payments — build it yourself</h4><p>You'd need to integrate directly with each bank, handle security certifications, manage fraud detection. A full-time team just for payments.</p></div></div>
+      <div class="step"><div class="step-num">!</div><div class="step-body"><h4>SMS alerts — build it yourself</h4><p>You'd need telecom partnerships, infrastructure for message routing, handling international formats. Months more.</p></div></div>
+    </div>
+
+    <p>The result? Building any meaningful app required an <strong>enormous team</strong>, huge budgets, and years of time — just to reinvent things others had already built.</p>
+
+    <hr class="divider">
+
+    <span class="sec-label">Enter: APIs</span>
+    <h2>The solution is sharing</h2>
+    <p>APIs solved this by letting companies <strong>expose their capabilities</strong> to other developers in a controlled, standardised way.</p>
+
+    <div class="callout" data-label="The Shift">
+      <p>Instead of building maps — <strong>use Google Maps API.</strong><br>
+      Instead of building payments — <strong>use Razorpay API.</strong><br>
+      Instead of building SMS — <strong>use Twilio API.</strong><br>
+      Now your team focuses only on what makes <em>your</em> app unique.</p>
+    </div>
+
+    <hr class="divider">
+
+    <span class="sec-label">Why APIs?</span>
+    <h2>Five reasons APIs matter</h2>
+
+    <table class="data-table">
+      <thead><tr><th>Reason</th><th>What it means</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Reusability</strong></td><td>Use what others built, don't rebuild it</td><td>Google Maps in your delivery app</td></tr>
+        <tr><td><strong>Speed</strong></td><td>Launch faster by integrating ready services</td><td>Add payments in hours, not months</td></tr>
+        <tr><td><strong>Scalability</strong></td><td>Grow your app modularly</td><td>Add a new feature via a new API</td></tr>
+        <tr><td><strong>Security</strong></td><td>Share data without sharing your whole database</td><td>Auth API reveals only what's needed</td></tr>
+        <tr><td><strong>Innovation</strong></td><td>Combine APIs to build entirely new products</td><td>Uber = Maps + Payments + SMS APIs</td></tr>
+      </tbody>
+    </table>
+
+    <div class="analogy">
+      <span class="tag">💡 Think of it this way</span>
+      <p>APIs are like <strong>electrical sockets</strong>. You don't build a power plant every time you want electricity. You just plug in. APIs are the standard sockets of the software world — plug in and you get the capability instantly.</p>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="goTo(0)">← Intro</button>
+    <button class="btn btn-primary" onclick="goTo(2)">Next: How It Works →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 2 · HOW IT WORKS
+══════════════════════════════════════════ -->
+<div class="page" id="page-2">
+  <div class="hero">
+    <span class="hero-tag">Chapter 03 · Mechanics</span>
+    <h1>How an API<br><em>Actually Works</em></h1>
+    <p>Under the hood, every API call follows a clear, predictable cycle. Let's trace exactly what happens when data moves.</p>
+    <div class="progress-bar">
+      <div class="prog-seg done" onclick="goTo(0)"></div>
+      <div class="prog-seg done" onclick="goTo(1)"></div>
+      <div class="prog-seg done" onclick="goTo(2)"></div>
+      <div class="prog-seg" onclick="goTo(3)"></div>
+      <div class="prog-seg" onclick="goTo(4)"></div>
+      <div class="prog-seg" onclick="goTo(5)"></div>
+      <div class="prog-seg" onclick="goTo(6)"></div>
+      <div class="prog-seg" onclick="goTo(7)"></div>
+      <div class="prog-seg" onclick="goTo(8)"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <span class="sec-label">The request-response cycle</span>
+    <h2>Four steps, every time</h2>
+
+    <div class="flow">
+      <div class="flow-row">
+        <div class="flow-box dark"><div class="fb-label">Step 1</div><div class="fb-name">Client</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="fb-label">Step 2</div><div class="fb-name">API</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box"><div class="fb-label">Step 3</div><div class="fb-name">Server</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box dark"><div class="fb-label">Step 4</div><div class="fb-name">Response</div></div>
+      </div>
+      <div class="flow-labels">
+        <div class="fl">Your app sends a request</div>
+        <div class="fa"></div>
+        <div class="fl">API routes it correctly</div>
+        <div class="fa"></div>
+        <div class="fl">Server processes & fetches</div>
+        <div class="fa"></div>
+        <div class="fl">Data returned to you</div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Request</h4><p>Your app (the <strong>client</strong>) sends a request to an API endpoint — a specific URL like <code>https://api.weather.com/current?city=Hyderabad</code>. The request says: "I want this specific data."</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Routing</h4><p>The API receives your request, checks if you're authorised to make it, then forwards it to the right part of the server — like a switchboard routing your call.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Processing</h4><p>The <strong>server</strong> processes the request. It might query a database, run calculations, call other services, or compile the needed data.</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Response</h4><p>The server sends back data — usually in <strong>JSON format</strong> — through the API back to your app. Your app then displays or uses that data.</p></div></div>
+    </div>
+
+    <hr class="divider">
+
+    <span class="sec-label">What it looks like</span>
+    <h3>A real API request & response</h3>
+    <p>Here's what a simple API call looks like when you request weather data:</p>
+
+    <div class="code-block">
+<span class="cm">// REQUEST — Your app asks the server</span>
+<span class="kw">GET</span> https://api.weatherapi.com/v1/current.json
+    ?key=<span class="st">YOUR_API_KEY</span>
+    &q=<span class="st">Hyderabad</span>
+
+<span class="cm">// REQUEST HEADERS — Extra info sent along</span>
+Content-Type: application/json
+Authorization: Bearer YOUR_API_KEY
+    </div>
+
+    <div class="code-block">
+<span class="cm">// RESPONSE — Server replies with JSON data</span>
+{
+  <span class="st">"location"</span>: {
+    <span class="st">"name"</span>: <span class="st">"Hyderabad"</span>,
+    <span class="st">"country"</span>: <span class="st">"India"</span>
+  },
+  <span class="st">"current"</span>: {
+    <span class="st">"temp_c"</span>: <span class="nm">32.5</span>,
+    <span class="st">"condition"</span>: <span class="st">"Sunny"</span>,
+    <span class="st">"humidity"</span>: <span class="nm">58</span>
+  }
+}
+    </div>
+
+    <div class="callout" data-label="JSON">
+      <p><strong>JSON</strong> (JavaScript Object Notation) is the most common format APIs use to send data. It's human-readable and looks like a labeled list of key-value pairs — easy for both machines and humans to understand.</p>
+    </div>
+
+    <hr class="divider">
+
+    <span class="sec-label">The protocol</span>
+    <h3>APIs travel over HTTP/HTTPS</h3>
+    <p>Every API call you make travels over the internet using <strong>HTTP</strong> (or HTTPS for the secure version — always use HTTPS). HTTP is the protocol that defines how requests and responses are structured and sent.</p>
+    <p>Think of HTTP as the <strong>language</strong> the client and server agree to speak. As long as both sides speak HTTP, they can communicate — regardless of what programming language each is written in.</p>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="goTo(1)">← Problem</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Next: Uber Example →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 3 · UBER EXAMPLE
+══════════════════════════════════════════ -->
+<div class="page" id="page-3">
+  <div class="hero">
+    <span class="hero-tag">Chapter 04 · Real World</span>
+    <h1>Uber / Rapido<br><em>is all APIs</em></h1>
+    <p>When you book a cab, at least 6 different APIs fire in seconds. Let's trace every single one.</p>
+    <div class="progress-bar">
+      <div class="prog-seg done" onclick="goTo(0)"></div>
+      <div class="prog-seg done" onclick="goTo(1)"></div>
+      <div class="prog-seg done" onclick="goTo(2)"></div>
+      <div class="prog-seg done" onclick="goTo(3)"></div>
+      <div class="prog-seg" onclick="goTo(4)"></div>
+      <div class="prog-seg" onclick="goTo(5)"></div>
+      <div class="prog-seg" onclick="goTo(6)"></div>
+      <div class="prog-seg" onclick="goTo(7)"></div>
+      <div class="prog-seg" onclick="goTo(8)"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <span class="sec-label">The full journey</span>
+    <h2>One booking, many APIs</h2>
+
+    <div class="uber-flow">
+      <div class="uber-card">
+        <span class="uber-icon">🔐</span>
+        <h4>1. Login API (Auth0 / Firebase)</h4>
+        <p>You open Rapido and sign in. The app calls an <strong>Authentication API</strong> — it sends your phone number, the server verifies you, and returns a secure <strong>token</strong> that proves your identity for this session.</p>
+      </div>
+      <div class="uber-card">
+        <span class="uber-icon">📍</span>
+        <h4>2. Maps API (Google Maps)</h4>
+        <p>The app needs to show your current location and let you search a destination. It calls the <strong>Google Maps API</strong> to get map tiles, geocode your address, and calculate the optimal route.</p>
+      </div>
+      <div class="uber-card">
+        <span class="uber-icon">🌤</span>
+        <h4>3. Weather API (OpenWeather)</h4>
+        <p>Surge pricing might increase during rain. The app calls a <strong>Weather API</strong> to check current conditions in your area and adjust pricing dynamically.</p>
+      </div>
+      <div class="uber-card">
+        <span class="uber-icon">🛵</span>
+        <h4>4. Internal Matching API</h4>
+        <p>Uber/Rapido's own <strong>internal API</strong> finds the nearest available driver, calculates ETA, and assigns a match — all in under 2 seconds. This is their core proprietary API.</p>
+      </div>
+      <div class="uber-card">
+        <span class="uber-icon">💳</span>
+        <h4>5. Payment API (Razorpay / UPI)</h4>
+        <p>When your ride ends, the app calls a <strong>Payment Gateway API</strong>. It securely charges your saved card or UPI ID. The app never stores your card — Razorpay handles all of that.</p>
+      </div>
+      <div class="uber-card">
+        <span class="uber-icon">📱</span>
+        <h4>6. SMS / Notification API (Twilio)</h4>
+        <p>You get an OTP when logging in and a receipt after the ride. These come from a <strong>Messaging API</strong> like Twilio — Uber sends the message content, Twilio handles delivery to your phone.</p>
+      </div>
+    </div>
+
+    <div class="callout" data-label="The Point">
+      <p>Rapido's core team didn't build maps, payments, SMS, or weather systems. They built the <strong>matching algorithm and the app experience</strong> — and plugged into existing APIs for everything else. That's how modern startups launch fast.</p>
+    </div>
+
+    <hr class="divider">
+
+    <span class="sec-label">The data flow</span>
+    <h2>What actually travels between these APIs</h2>
+
+    <div class="steps">
+      <div class="step"><div class="step-num">→</div><div class="step-body"><h4>Your location coordinates</h4><p><code>{ "lat": 17.385, "lng": 78.486 }</code> — sent to Maps API to identify your pickup point and show nearby drivers.</p></div></div>
+      <div class="step"><div class="step-num">→</div><div class="step-body"><h4>Your auth token</h4><p><code>Authorization: Bearer eyJhbGci...</code> — sent with every request to prove you're a logged-in user. Expires after a set time.</p></div></div>
+      <div class="step"><div class="step-num">→</div><div class="step-body"><h4>Payment token (not card details)</h4><p><code>{ "payment_method": "pm_Hhd7823..." }</code> — Razorpay gives you a token; Uber never sees your actual card number.</p></div></div>
+      <div class="step"><div class="step-num">←</div><div class="step-body"><h4>Driver ETA & route</h4><p><code>{ "eta_minutes": 4, "polyline": "..." }</code> — returned from the mapping API. The app draws the route on your screen.</p></div></div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="goTo(2)">← How It Works</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Next: HTTP Methods →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 4 · HTTP METHODS
+══════════════════════════════════════════ -->
+<div class="page" id="page-4">
+  <div class="hero">
+    <span class="hero-tag">Chapter 05 · HTTP Methods</span>
+    <h1>Verbs of the<br><em>Web</em></h1>
+    <p>HTTP methods are the "actions" you can take on data. Like verbs in a sentence, they tell the server what you want to do.</p>
+    <div class="progress-bar">
+      <div class="prog-seg done" onclick="goTo(0)"></div>
+      <div class="prog-seg done" onclick="goTo(1)"></div>
+      <div class="prog-seg done" onclick="goTo(2)"></div>
+      <div class="prog-seg done" onclick="goTo(3)"></div>
+      <div class="prog-seg done" onclick="goTo(4)"></div>
+      <div class="prog-seg" onclick="goTo(5)"></div>
+      <div class="prog-seg" onclick="goTo(6)"></div>
+      <div class="prog-seg" onclick="goTo(7)"></div>
+      <div class="prog-seg" onclick="goTo(8)"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <span class="sec-label">CRUD operations</span>
+    <h2>Five methods to know</h2>
+
+    <table class="data-table">
+      <thead><tr><th>Method</th><th>Action</th><th>Rapido Example</th><th>Safe?</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-get">GET</span></td>
+          <td><strong>Read</strong> — fetch data, don't change anything</td>
+          <td>Get all available drivers near you</td>
+          <td>✓ Safe</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-post">POST</span></td>
+          <td><strong>Create</strong> — send new data to the server</td>
+          <td>Book a new ride</td>
+          <td>— Creates new</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-put">PUT</span></td>
+          <td><strong>Replace</strong> — update an entire record</td>
+          <td>Update your complete profile info</td>
+          <td>— Overwrites</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-patch">PATCH</span></td>
+          <td><strong>Modify</strong> — update just one field</td>
+          <td>Change only your phone number</td>
+          <td>— Partial update</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-del">DELETE</span></td>
+          <td><strong>Remove</strong> — delete a record</td>
+          <td>Delete a saved address</td>
+          <td>✗ Destructive</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <hr class="divider">
+
+    <span class="sec-label">In practice</span>
+    <h2>What these look like in code</h2>
+
+    <h3>GET — Fetch nearby drivers</h3>
+    <div class="code-block">
+<span class="kw">GET</span> /api/drivers?lat=17.385&lng=78.486&radius=3km
+Authorization: Bearer <span class="st">your-token-here</span>
+
+<span class="cm">// Response: list of available drivers</span>
+{
+  <span class="st">"drivers"</span>: [
+    { <span class="st">"id"</span>: <span class="st">"d_001"</span>, <span class="st">"name"</span>: <span class="st">"Ravi"</span>, <span class="st">"eta"</span>: <span class="nm">3</span>, <span class="st">"rating"</span>: <span class="nm">4.8</span> },
+    { <span class="st">"id"</span>: <span class="st">"d_002"</span>, <span class="st">"name"</span>: <span class="st">"Suresh"</span>, <span class="st">"eta"</span>: <span class="nm">5</span>, <span class="st">"rating"</span>: <span class="nm">4.6</span> }
+  ]
+}
+    </div>
+
+    <h3>POST — Book a ride</h3>
+    <div class="code-block">
+<span class="kw">POST</span> /api/rides
+Authorization: Bearer <span class="st">your-token-here</span>
+Content-Type: application/json
+
+{
+  <span class="st">"pickup_lat"</span>: <span class="nm">17.385</span>,
+  <span class="st">"pickup_lng"</span>: <span class="nm">78.486</span>,
+  <span class="st">"dropoff_lat"</span>: <span class="nm">17.441</span>,
+  <span class="st">"dropoff_lng"</span>: <span class="nm">78.349</span>,
+  <span class="st">"vehicle_type"</span>: <span class="st">"bike"</span>
+}
+
+<span class="cm">// Response: ride confirmed</span>
+{
+  <span class="st">"ride_id"</span>: <span class="st">"r_9843"</span>,
+  <span class="st">"driver"</span>: <span class="st">"Ravi"</span>,
+  <span class="st">"eta"</span>: <span class="nm">3</span>,
+  <span class="st">"fare"</span>: <span class="nm">45</span>
+}
+    </div>
+
+    <h3>DELETE — Cancel a ride</h3>
+    <div class="code-block">
+<span class="kw">DELETE</span> /api/rides/r_9843
+Authorization: Bearer <span class="st">your-token-here</span>
+
+<span class="cm">// Response: ride cancelled</span>
+{
+  <span class="st">"status"</span>: <span class="st">"cancelled"</span>,
+  <span class="st">"refund"</span>: <span class="st">"processed"</span>
+}
+    </div>
+
+    <div class="callout" data-label="Analogy">
+      <p>Think of your data as a <strong>Google Doc</strong>.<br>
+      GET = open and read it. POST = create a new doc. PUT = replace it entirely. PATCH = edit one paragraph. DELETE = trash it.</p>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="goTo(3)">← Uber Example</button>
+    <button class="btn btn-primary" onclick="goTo(5)">Next: Status Codes →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 5 · STATUS CODES
+══════════════════════════════════════════ -->
+<div class="page" id="page-5">
+  <div class="hero">
+    <span class="hero-tag">Chapter 06 · HTTP Status Codes</span>
+    <h1>What the Server<br><em>Says Back</em></h1>
+    <p>Every API response includes a 3-digit status code. It tells you instantly whether your request succeeded, failed, or something else happened.</p>
+    <div class="progress-bar">
+      <div class="prog-seg done" onclick="goTo(0)"></div>
+      <div class="prog-seg done" onclick="goTo(1)"></div>
+      <div class="prog-seg done" onclick="goTo(2)"></div>
+      <div class="prog-seg done" onclick="goTo(3)"></div>
+      <div class="prog-seg done" onclick="goTo(4)"></div>
+      <div class="prog-seg done" onclick="goTo(5)"></div>
+      <div class="prog-seg" onclick="goTo(6)"></div>
+      <div class="prog-seg" onclick="goTo(7)"></div>
+      <div class="prog-seg" onclick="goTo(8)"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <span class="sec-label">The five families</span>
+    <h2>Codes grouped by first digit</h2>
+    <p>The first digit tells you the <em>category</em>. The remaining two give specific detail.</p>
+
+    <span class="status-group-label">2xx — Success</span>
+    <div class="status-grid">
+      <div class="status-card s2xx">
+        <div class="status-code">200</div>
+        <div class="status-name">OK</div>
+        <div class="status-desc">Request succeeded. Data returned. Most common response you'll see.</div>
+      </div>
+      <div class="status-card s2xx">
+        <div class="status-code">201</div>
+        <div class="status-name">Created</div>
+        <div class="status-desc">A new resource was successfully created (e.g., ride booked, account made).</div>
+      </div>
+      <div class="status-card s2xx">
+        <div class="status-code">204</div>
+        <div class="status-name">No Content</div>
+        <div class="status-desc">Success, but nothing to return (e.g., after a DELETE request).</div>
+      </div>
+    </div>
+
+    <span class="status-group-label">3xx — Redirects</span>
+    <div class="status-grid">
+      <div class="status-card s3xx">
+        <div class="status-code">301</div>
+        <div class="status-name">Moved Permanently</div>
+        <div class="status-desc">This endpoint has moved. Use the new URL from now on.</div>
+      </div>
+      <div class="status-card s3xx">
+        <div class="status-code">302</div>
+        <div class="status-name">Found (Temp Redirect)</div>
+        <div class="status-desc">Temporarily at a different URL. Keep using the original URL.</div>
+      </div>
+    </div>
+
+    <span class="status-group-label">4xx — Client Errors (you made a mistake)</span>
+    <div class="status-grid">
+      <div class="status-card s4xx">
+        <div class="status-code">400</div>
+        <div class="status-name">Bad Request</div>
+        <div class="status-desc">Your request was malformed — missing fields, wrong format.</div>
+      </div>
+      <div class="status-card s4xx">
+        <div class="status-code">401</div>
+        <div class="status-name">Unauthorised</div>
+        <div class="status-desc">You're not logged in. Provide a valid token.</div>
+      </div>
+      <div class="status-card s4xx">
+        <div class="status-code">403</div>
+        <div class="status-name">Forbidden</div>
+        <div class="status-desc">You're logged in, but don't have permission for this action.</div>
+      </div>
+      <div class="status-card s4xx">
+        <div class="status-code">404</div>
+        <div class="status-name">Not Found</div>
+        <div class="status-desc">The resource doesn't exist. Wrong URL or deleted data.</div>
+      </div>
+      <div class="status-card s4xx">
+        <div class="status-code">429</div>
+        <div class="status-name">Too Many Requests</div>
+        <div class="status-desc">You've hit the rate limit. Slow down your API calls.</div>
+      </div>
+    </div>
+
+    <span class="status-group-label">5xx — Server Errors (their mistake)</span>
+    <div class="status-grid">
+      <div class="status-card s5xx">
+        <div class="status-code">500</div>
+        <div class="status-name">Internal Server Error</div>
+        <div class="status-desc">Something broke on the server side. Not your fault.</div>
+      </div>
+      <div class="status-card s5xx">
+        <div class="status-code">502</div>
+        <div class="status-name">Bad Gateway</div>
+        <div class="status-desc">Server received an invalid response from an upstream server.</div>
+      </div>
+      <div class="status-card s5xx">
+        <div class="status-code">503</div>
+        <div class="status-name">Service Unavailable</div>
+        <div class="status-desc">Server is down or overloaded. Try again later.</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <span class="tag">📦 Delivery Analogy</span>
+      <p>Status codes are like delivery notifications.<br>
+      <strong>200</strong> = "Delivered successfully."<br>
+      <strong>404</strong> = "Address not found."<br>
+      <strong>401</strong> = "Couldn't verify recipient identity."<br>
+      <strong>500</strong> = "Our delivery vehicle broke down."</p>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="goTo(4)">← HTTP Methods</button>
+    <button class="btn btn-primary" onclick="goTo(6)">Next: Types of API →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 6 · TYPES OF API
+══════════════════════════════════════════ -->
+<div class="page" id="page-6">
+  <div class="hero">
+    <span class="hero-tag">Chapter 07 · API Types</span>
+    <h1>Not All APIs<br><em>Are the Same</em></h1>
+    <p>APIs come in different architectures and access levels. Here's how to tell them apart.</p>
+    <div class="progress-bar">
+      <div class="prog-seg done" onclick="goTo(0)"></div>
+      <div class="prog-seg done" onclick="goTo(1)"></div>
+      <div class="prog-seg done" onclick="goTo(2)"></div>
+      <div class="prog-seg done" onclick="goTo(3)"></div>
+      <div class="prog-seg done" onclick="goTo(4)"></div>
+      <div class="prog-seg done" onclick="goTo(5)"></div>
+      <div class="prog-seg done" onclick="goTo(6)"></div>
+      <div class="prog-seg" onclick="goTo(7)"></div>
+      <div class="prog-seg" onclick="goTo(8)"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <span class="sec-label">By architecture</span>
+    <h2>How APIs are structured</h2>
+
+    <div class="type-row"><div class="type-num">REST</div><div class="type-body"><h4>Representational State Transfer</h4><p>The most popular style. Uses standard HTTP methods (GET, POST, PUT, DELETE). Returns JSON. Simple, flexible, widely supported. Used by: Twitter, GitHub, Rapido, most modern apps.</p></div></div>
+    <div class="type-row"><div class="type-num">GQL</div><div class="type-body"><h4>GraphQL</h4><p>You specify exactly what data you want. No over-fetching or under-fetching. One endpoint for everything. Used by: GitHub v4, Shopify, Facebook. Great for complex data needs.</p></div></div>
+    <div class="type-row"><div class="type-num">SOAP</div><div class="type-body"><h4>Simple Object Access Protocol</h4><p>Older, strict protocol using XML. Very secure and rigid. Still used in banking, government, healthcare — industries that need strict contracts.</p></div></div>
+    <div class="type-row"><div class="type-num">gRPC</div><div class="type-body"><h4>Google Remote Procedure Call</h4><p>Extremely fast — uses binary (not JSON). Used for internal communication between microservices where speed matters. Hard to read by humans, optimised for machines.</p></div></div>
+    <div class="type-row"><div class="type-num">WS</div><div class="type-body"><h4>WebSockets</h4><p>Instead of request-response, this keeps a persistent connection open. Used for real-time features: live ride tracking on Rapido, stock tickers, chat apps.</p></div></div>
+
+    <hr class="divider">
+
+    <span class="sec-label">By access level</span>
+    <h2>Who can use the API?</h2>
+
+    <table class="data-table">
+      <thead><tr><th>Type</th><th>Who has access</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Public (Open) API</strong></td><td>Any developer — register for a free key</td><td>OpenWeatherMap, GitHub API</td></tr>
+        <tr><td><strong>Partner API</strong></td><td>Specific business partners only</td><td>Razorpay merchant API</td></tr>
+        <tr><td><strong>Private (Internal) API</strong></td><td>Only within the company</td><td>Uber's driver-matching API</td></tr>
+        <tr><td><strong>Composite API</strong></td><td>Chains multiple APIs in one call</td><td>Rapido booking = maps + payment + notify</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout" data-label="REST vs GraphQL">
+      <p><strong>REST:</strong> You ask for a "driver" and get the entire driver object — name, rating, phone, car, location, history. You only wanted the name and ETA.<br><br>
+      <strong>GraphQL:</strong> You ask for a driver and specify: <code>{ name, eta }</code>. You get exactly those two fields. No wasted data.</p>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="goTo(5)">← Status Codes</button>
+    <button class="btn btn-primary" onclick="goTo(7)">Next: Core Concepts →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 7 · CORE CONCEPTS
+══════════════════════════════════════════ -->
+<div class="page" id="page-7">
+  <div class="hero">
+    <span class="hero-tag">Chapter 08 · Core Concepts</span>
+    <h1>The Vocabulary<br><em>You Need</em></h1>
+    <p>Authentication, databases, scaling, reliability — the foundational concepts every API developer must understand.</p>
+    <div class="progress-bar">
+      <div class="prog-seg done" onclick="goTo(0)"></div>
+      <div class="prog-seg done" onclick="goTo(1)"></div>
+      <div class="prog-seg done" onclick="goTo(2)"></div>
+      <div class="prog-seg done" onclick="goTo(3)"></div>
+      <div class="prog-seg done" onclick="goTo(4)"></div>
+      <div class="prog-seg done" onclick="goTo(5)"></div>
+      <div class="prog-seg done" onclick="goTo(6)"></div>
+      <div class="prog-seg done" onclick="goTo(7)"></div>
+      <div class="prog-seg" onclick="goTo(8)"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <span class="sec-label">Identity & Access</span>
+    <h2>Client, Server, Auth</h2>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <span class="concept-icon">CLIENT</span>
+        <h3>Client</h3>
+        <p>Any app or device that makes a request. Your phone running Rapido is a client. A web browser is a client. Even another server can be a client. The client initiates; it never waits passively.</p>
+      </div>
+      <div class="concept-card">
+        <span class="concept-icon">SERVER</span>
+        <h3>Server</h3>
+        <p>The system that receives requests, processes them, and sends responses. It could be a single computer or thousands of machines working as one. Servers are always listening on specific ports (HTTP: 80, HTTPS: 443).</p>
+      </div>
+      <div class="concept-card">
+        <span class="concept-icon">AUTHENTICATION</span>
+        <h3>Authentication</h3>
+        <p><strong>"Who are you?"</strong> — The process of verifying identity. When you log into Rapido with your phone number and OTP, that's authentication. You prove you are who you claim to be. Result: a token proving your identity.</p>
+      </div>
+      <div class="concept-card">
+        <span class="concept-icon">AUTHORIZATION</span>
+        <h3>Authorization</h3>
+        <p><strong>"What are you allowed to do?"</strong> — Happens after authentication. A driver account can access driver-side APIs. A passenger account cannot. Same app, same login — different permissions.</p>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <span class="tag">🏨 Hotel Analogy</span>
+      <p><strong>Authentication</strong> = showing your ID at the front desk. They verify you are who you say.<br>
+      <strong>Authorization</strong> = your room key only opens your room, not the penthouse. Being verified doesn't mean unlimited access.</p>
+    </div>
+
+    <div class="code-block">
+<span class="cm">// Authentication: Login → Get Token</span>
+<span class="kw">POST</span> /api/auth/login
+{ <span class="st">"phone"</span>: <span class="st">"9876543210"</span>, <span class="st">"otp"</span>: <span class="st">"483921"</span> }
+
+<span class="cm">// Response: token you use for all future calls</span>
+{ <span class="st">"token"</span>: <span class="st">"eyJhbGci...your-jwt-token"</span> }
+
+<span class="cm">// Authorization: Token tells server what you can access</span>
+<span class="kw">GET</span> /api/admin/users   <span class="cm">← passenger token: 403 Forbidden</span>
+<span class="kw">GET</span> /api/my/rides      <span class="cm">← passenger token: 200 OK ✓</span>
+    </div>
+
+    <hr class="divider">
+
+    <span class="sec-label">Data & Scale</span>
+    <h2>Database, Scaling, Reliability</h2>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <span class="concept-icon">DATABASE</span>
+        <h3>Database</h3>
+        <p>Where data lives permanently. When you book a Rapido ride, the ride details are stored in a database. When you request ride history, the API queries the database and returns your records. APIs are the gateways <em>to</em> databases — you never access a database directly.</p>
+      </div>
+      <div class="concept-card">
+        <span class="concept-icon">API KEY</span>
+        <h3>API Key</h3>
+        <p>A unique secret code given to developers to identify and authenticate their app when calling a third-party API. Like a password for your app. Rapido's backend uses an API key to call Google Maps — Google knows it's Rapido making the call, not someone else.</p>
+      </div>
+      <div class="concept-card">
+        <span class="concept-icon">SCALING</span>
+        <h3>Scalability</h3>
+        <p>Can your API handle 100 users? 1 million? Scaling means adding more server capacity as demand grows. Well-designed APIs use <strong>horizontal scaling</strong> — adding more server instances — so performance stays fast even during peak hours (like Friday evenings on Rapido).</p>
+      </div>
+      <div class="concept-card">
+        <span class="concept-icon">RELIABILITY</span>
+        <h3>Reliability</h3>
+        <p>The API should work consistently, always. Measured by <strong>uptime</strong> — "99.9% uptime" means the service is down only ~9 hours per year. Reliable APIs use redundancy: if one server fails, another takes over instantly. No single point of failure.</p>
+      </div>
+      <div class="concept-card">
+        <span class="concept-icon">AVAILABILITY</span>
+        <h3>Availability</h3>
+        <p>Related to reliability — the percentage of time the API is accessible. High availability systems are designed so maintenance or failures don't take the API offline. Critical APIs (payments, banking) target <strong>99.99% availability</strong> — less than 1 hour of downtime per year.</p>
+      </div>
+      <div class="concept-card">
+        <span class="concept-icon">RATE LIMITING</span>
+        <h3>Rate Limiting</h3>
+        <p>APIs limit how many requests you can make per minute/hour/day. This prevents abuse, overloading, and ensures fair access for all users. Exceed the limit → <strong>429 Too Many Requests</strong>. Free tiers typically allow 1000 calls/day; paid tiers allow millions.</p>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <span class="sec-label">Advanced ideas</span>
+    <h2>Caching & Endpoints</h2>
+
+    <h3>Caching</h3>
+    <p>If 10,000 users in Hyderabad request the same weather data, why call the weather API 10,000 times? <strong>Caching</strong> stores the response temporarily. The first call hits the API; the next 9,999 get the stored (cached) result instantly. Faster, cheaper, less load.</p>
+
+    <h3>Endpoint</h3>
+    <p>A specific URL in an API that performs one action. Like a specific door in a building — each door (endpoint) leads to a different room (function). <br><code>/api/rides</code> → manage rides. <code>/api/drivers</code> → manage drivers. <code>/api/payments</code> → handle billing.</p>
+
+    <h3>Webhook</h3>
+    <p>Instead of your app constantly asking "did the payment succeed yet?", a webhook lets the payment service <em>call you back</em> when it's done. Push instead of pull. Razorpay sends a webhook to Rapido's server the moment your payment clears.</p>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="goTo(6)">← Types of API</button>
+    <button class="btn btn-primary" onclick="goTo(8)">Next: Recap →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 8 · RECAP
+══════════════════════════════════════════ -->
+<div class="page" id="page-8">
+  <div class="hero">
+    <span class="hero-tag">Chapter 09 · Recap</span>
+    <h1>You Now<br><em>Know APIs</em></h1>
+    <p>Here's everything you learned — condensed into the key ideas that will stay with you.</p>
+    <div class="progress-bar">
+      <div class="prog-seg done" onclick="goTo(0)"></div>
+      <div class="prog-seg done" onclick="goTo(1)"></div>
+      <div class="prog-seg done" onclick="goTo(2)"></div>
+      <div class="prog-seg done" onclick="goTo(3)"></div>
+      <div class="prog-seg done" onclick="goTo(4)"></div>
+      <div class="prog-seg done" onclick="goTo(5)"></div>
+      <div class="prog-seg done" onclick="goTo(6)"></div>
+      <div class="prog-seg done" onclick="goTo(7)"></div>
+      <div class="prog-seg done" onclick="goTo(8)"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <span class="sec-label">Quick reference</span>
+    <h2>Everything in one place</h2>
+
+    <div class="recap-grid">
+      <div class="recap-card"><div class="q">What is an API?</div><div class="a">A messenger that lets two software systems communicate by following a set of rules.</div></div>
+      <div class="recap-card"><div class="q">Why do we need APIs?</div><div class="a">So developers can reuse existing services (maps, payments, auth) instead of rebuilding everything.</div></div>
+      <div class="recap-card"><div class="q">How does an API work?</div><div class="a">Client sends request → API routes it → Server processes → Response returned as JSON.</div></div>
+      <div class="recap-card"><div class="q">What is REST?</div><div class="a">The most popular API style. Uses HTTP methods (GET/POST/PUT/DELETE). Returns JSON.</div></div>
+      <div class="recap-card"><div class="q">What does GET do?</div><div class="a">Fetches data without changing anything. Safe and read-only.</div></div>
+      <div class="recap-card"><div class="q">What does POST do?</div><div class="a">Creates a new resource on the server. Sends data in the request body.</div></div>
+      <div class="recap-card"><div class="q">200 status code means?</div><div class="a">Success — the request worked and data was returned.</div></div>
+      <div class="recap-card"><div class="q">404 means?</div><div class="a">Not found — the resource you requested doesn't exist.</div></div>
+      <div class="recap-card"><div class="q">Authentication vs Authorisation?</div><div class="a">Auth = proving who you are. Authorisation = what you're allowed to do.</div></div>
+      <div class="recap-card"><div class="q">What is an API key?</div><div class="a">A secret code that identifies your app when calling a third-party API.</div></div>
+      <div class="recap-card"><div class="q">What is rate limiting?</div><div class="a">A cap on how many API calls you can make per unit of time. Prevents abuse.</div></div>
+      <div class="recap-card"><div class="q">What is a webhook?</div><div class="a">A callback — instead of asking repeatedly, the server notifies you when something happens.</div></div>
+    </div>
+
+    <hr class="divider">
+
+    <span class="sec-label">The Big Picture</span>
+    <h2>What you've learned</h2>
+
+    <div class="steps">
+      <div class="step"><div class="step-num">✓</div><div class="step-body"><h4>APIs are connectors</h4><p>They let different software systems talk to each other in a standardised, controlled way — without sharing internal code or databases.</p></div></div>
+      <div class="step"><div class="step-num">✓</div><div class="step-body"><h4>Modern apps are built from APIs</h4><p>Rapido, Swiggy, Zomato — none of them built maps, payments, or SMS from scratch. They composed existing APIs to create something new.</p></div></div>
+      <div class="step"><div class="step-num">✓</div><div class="step-body"><h4>HTTP is the language</h4><p>Every API call uses methods (GET/POST/etc.), returns status codes (200/404/500), and sends data as JSON over HTTPS.</p></div></div>
+      <div class="step"><div class="step-num">✓</div><div class="step-body"><h4>Security, scale, reliability matter</h4><p>Real APIs authenticate users, authorize actions, cache responses, rate-limit calls, and are built to scale to millions of users without going down.</p></div></div>
+    </div>
+
+    <div class="callout" data-label="What to learn next">
+      <p>Ready to go deeper? Explore these topics in order:<br><br>
+      <strong>1.</strong> Build a simple REST API in Node.js or Python Flask<br>
+      <strong>2.</strong> Learn about JWT tokens and OAuth 2.0 for authentication<br>
+      <strong>3.</strong> Explore API documentation with Postman<br>
+      <strong>4.</strong> Understand microservices — APIs talking to APIs<br>
+      <strong>5.</strong> Learn about API gateways and service meshes</p>
+    </div>
+
+    <hr class="divider">
+
+    <div style="text-align: center; padding: 2rem 0;">
+      <div style="font-family: var(--serif); font-size: 2.5rem; margin-bottom: 0.5rem;">Well done.</div>
+      <p style="text-align: center; color: var(--gray-400); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em;">You've completed the API guide. Start over anytime.</p>
+      <button class="btn btn-primary" style="margin-top: 1.5rem;" onclick="goTo(0)">Start Over ↺</button>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="goTo(7)">← Core Concepts</button>
+    <button class="btn btn-ghost" disabled>Guide Complete ✓</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 9;
+  let current = 0;
+
+  function goTo(index) {
+    document.getElementById(`page-${current}`).classList.remove('active');
+    document.querySelectorAll('.nav-ch')[current].classList.remove('active');
+    current = index;
+    document.getElementById(`page-${current}`).classList.add('active');
+    document.querySelectorAll('.nav-ch')[current].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
